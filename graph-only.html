@@ -49,7 +49,7 @@
   <div class="wrap">
     <div class="badge">
       <span id="dot" class="dot"></span>
-      <span id="luxNow">-- Lux</span>
+      <span id="luxNow">-- Lux | --%</span>
     </div>
     <canvas id="luxChart"></canvas>
   </div>
@@ -64,34 +64,63 @@
       type: "line",
       data: {
         labels: [],
-        datasets: [{
-          label: "Lux",
-          data: [],
-          borderColor: "#f59e0b",
-          backgroundColor: "rgba(245, 158, 11, 0.15)",
-          borderWidth: 2,
-          tension: 0.25,
-          fill: true,
-          pointRadius: 1.5
-        }]
+        datasets: [
+          {
+            label: "Lux",
+            data: [],
+            borderColor: "#f59e0b",
+            backgroundColor: "rgba(245, 158, 11, 0.15)",
+            borderWidth: 2,
+            tension: 0.25,
+            fill: true,
+            pointRadius: 1.5,
+            yAxisID: "yLux"
+          },
+          {
+            label: "Brightness (%)",
+            data: [],
+            borderColor: "#0284c7",
+            backgroundColor: "rgba(2, 132, 199, 0.08)",
+            borderWidth: 2,
+            tension: 0.25,
+            pointRadius: 0,
+            yAxisID: "yPwm"
+          }
+        ]
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
         animation: false,
+        interaction: { mode: "index", intersect: false },
         plugins: {
-          legend: { display: false }
+          legend: {
+            display: true,
+            position: "top",
+            align: "start",
+            labels: { boxWidth: 12, font: { size: 11 }, color: "#334155" }
+          }
         },
         scales: {
           x: {
             ticks: { color: "#64748b", maxTicksLimit: 6, font: { size: 10 } },
             grid: { color: "rgba(148, 163, 184, 0.15)" }
           },
-          y: {
+          yLux: {
+            type: "linear",
+            position: "left",
             min: 0,
             suggestedMax: 2000,
-            ticks: { color: "#64748b", font: { size: 10 } },
+            ticks: { color: "#d97706", font: { size: 10 } },
             grid: { color: "rgba(148, 163, 184, 0.15)" }
+          },
+          yPwm: {
+            type: "linear",
+            position: "right",
+            min: 0,
+            max: 100,
+            ticks: { color: "#0284c7", font: { size: 10 } },
+            grid: { drawOnChartArea: false }
           }
         }
       }
@@ -120,13 +149,16 @@
         if (typeof data.lux !== "number") return;
 
         const timeStr = new Date().toLocaleTimeString("th-TH", { hour12: false });
-        luxEl.textContent = `${data.lux.toFixed(1)} Lux`;
+        const pwm = typeof data.brightness === "number" ? data.brightness : 0;
+        luxEl.textContent = `${data.lux.toFixed(1)} Lux | ${pwm}%`;
 
         chart.data.labels.push(timeStr);
         chart.data.datasets[0].data.push(data.lux);
+        chart.data.datasets[1].data.push(pwm);
         if (chart.data.labels.length > MAX_POINTS) {
           chart.data.labels.shift();
           chart.data.datasets[0].data.shift();
+          chart.data.datasets[1].data.shift();
         }
         chart.update();
       } catch (_) {}
